@@ -29,6 +29,22 @@
       min-height: 100vh;
     }
     .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+      white-space: nowrap;
+      pointer-events: none;
+    }
 
     /* Login View */
     .login-wrap {
@@ -554,6 +570,8 @@
     </div>
   </div>
 
+  <div id="toast" class="toast hidden"></div>
+
   <script>
     const STORAGE_KEY = "geogieottae_mobile_auth_v1";
     const enc = new TextEncoder();
@@ -650,23 +668,52 @@
       return JSON.parse(dec.decode(pt));
     }
 
-    function getDataUrls(accountKey) {
-      const ts = Date.now();
-      const urls = [];
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+    }
+
+    function getRepoInfo() {
       const host = window.location.hostname || "";
       const pathParts = (window.location.pathname || "/").split("/").filter(Boolean);
       if (host.endsWith(".github.io") && pathParts.length >= 1) {
-        const owner = host.replace(".github.io", "");
-        const repo = pathParts[0];
-        urls.push(`https://raw.githubusercontent.com/${owner}/${repo}/main/data/${accountKey}.json?t=${ts}`);
+        return { owner: host.replace(".github.io", ""), repo: pathParts[0] };
       }
-      urls.push(`./data/${accountKey}.json?t=${ts}`);
-      return urls;
+      return null;
     }
 
     async function fetchAccountEnvelope(accountKey) {
-      const urls = getDataUrls(accountKey);
+      const ts = Date.now();
+      const repoInfo = getRepoInfo();
       let lastStatus = 0;
+
+      // 1순위: GitHub Contents API (CDN 캐시 0초, PC 업로드 직후 즉시 최신 커밋 반영)
+      if (repoInfo) {
+        try {
+          const apiUrl = `https://api.github.com/repos/${repoInfo.owner}/${repoInfo.repo}/contents/data/${accountKey}.json?ref=main&_=${ts}`;
+          const res = await fetch(apiUrl, { cache: "no-store" });
+          lastStatus = res.status;
+          if (res.ok) {
+            const meta = await res.json();
+            if (meta && meta.content) {
+              const rawStr = dec.decode(b64ToBytes(meta.content.replace(/\s+/g, "")));
+              return JSON.parse(rawStr);
+            }
+          }
+        } catch (_e) {}
+      }
+
+      // 2순위: raw.githubusercontent.com 및 GitHub Pages 정적 경로 폴백
+      const urls = [];
+      if (repoInfo) {
+        urls.push(`https://raw.githubusercontent.com/${repoInfo.owner}/${repoInfo.repo}/main/data/${accountKey}.json?t=${ts}`);
+      }
+      urls.push(`./data/${accountKey}.json?t=${ts}`);
       for (const url of urls) {
         try {
           const res = await fetch(url, { cache: "no-store" });
@@ -883,11 +930,13 @@
       }
     }
 
-    async function refreshData() {
+    async function refreshData(silent = false) {
       if (!currentAuth) return;
       const btn = document.getElementById("refreshBtn");
-      btn.textContent = "갱신중...";
-      btn.disabled = true;
+      if (!silent) {
+        btn.textContent = "갱신중...";
+        btn.disabled = true;
+      }
       try {
         const envelope = await fetchAccountEnvelope(currentAuth.key);
         const payload = await decryptCloudPayload(envelope, currentAuth.password);
@@ -895,13 +944,25 @@
           currentData = payload;
           renderLive(currentData);
           renderCalendar();
+          if (!silent) showToast(`갱신 완료 (${payload.updated_at || "최신"})`);
+        } else if (!silent) {
+          showToast("복호화 실패: 비밀번호를 확인해 주세요.");
         }
       } catch (_e) {
+        if (!silent) showToast("갱신 실패: 잠시 후 다시 시도해 주세요.");
       } finally {
-        btn.textContent = "새로고침";
-        btn.disabled = false;
+        if (!silent) {
+          btn.textContent = "새로고침";
+          btn.disabled = false;
+        }
       }
     }
+
+    setInterval(() => {
+      if (currentAuth && !document.hidden) {
+        refreshData(true);
+      }
+    }, 60000);
 
     document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -911,7 +972,7 @@
       performLogin(id, pw, rem);
     });
 
-    document.getElementById("refreshBtn").addEventListener("click", refreshData);
+    document.getElementById("refreshBtn").addEventListener("click", () => refreshData(false));
     document.getElementById("logoutBtn").addEventListener("click", () => {
       currentAuth = null;
       currentData = null;
