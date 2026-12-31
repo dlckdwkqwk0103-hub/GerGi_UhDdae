@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1e6bd6" />
+  <title>거기어때 모바일 전투기록</title>
+  <style>
+    :root {
+      --primary: #1e6bd6;
+      --primary-dark: #1553ad;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --red: #dc2626;
+      --teal: #0f766e;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+
+    /* Login View */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      padding: 28px 24px 24px;
+      border: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1e6bd6, #3b82f6);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .login-sub {
+      margin: 0 0 22px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30, 107, 214, 0.12); }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 18px;
+      font-size: 13px;
+      color: #475569;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 11px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .login-err {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 13px;
+      line-height: 1.4;
+      border: 1px solid #fecaca;
+    }
+
+    /* App Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(30, 107, 214, 0.2);
+    }
+    .topbar-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .topbar-acct {
+      font-size: 11px;
+      opacity: 0.88;
+    }
+    .topbar-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .top-btn {
+      border: 1px solid rgba(255,255,255,0.32);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .top-btn:active { background: rgba(255,255,255,0.26); }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 10px 28px;
+    }
+
+    /* Live Card */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .live-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .status-pill.active { background: #dcfce7; color: #15803d; }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .status-pill.active .dot { background: #16a34a; }
+    .updated-at {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .live-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .stat-k {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .stat-v {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-all;
+    }
+    .stat-v.blue { color: var(--primary); }
+    .stat-v.teal { color: var(--teal); }
+
+    /* Calendar */
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .cal-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn:active { background: #f1f5f9; }
+    .month-title {
+      font-size: 16px;
+      font-weight: 800;
+      min-width: 96px;
+      text-align: center;
+    }
+    .month-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+    }
+    .cal-dow {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 0;
+      background: #f1f5f9;
+      border-radius: 6px;
+      color: #334155;
+    }
+    .cal-dow.sun { color: var(--red); }
+    .cal-dow.sat { color: var(--primary); }
+    .cal-cell {
+      min-height: 68px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 4px 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .cal-cell:active { background: #e0f2fe; }
+    .cal-cell.empty {
+      background: #f8fafc;
+      border-color: transparent;
+      cursor: default;
+    }
+    .cal-cell.today {
+      background: #eff6ff;
+      border: 1.5px solid var(--primary);
+    }
+    .cal-cell.has-data {
+      border-color: #cbd5e1;
+    }
+    .cell-day {
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 3px;
+      line-height: 1.1;
+    }
+    .cell-day.sun { color: var(--red); }
+    .cell-day.sat { color: var(--primary); }
+    .cell-amt {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cell-meta {
+      font-size: 9.5px;
+      color: #475569;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (min-width: 520px) {
+      .cal-cell { min-height: 82px; padding: 6px; }
+      .cell-day { font-size: 12px; }
+      .cell-amt { font-size: 11.5px; }
+      .cell-meta { font-size: 11px; }
+    }
+
+    /* Bottom Sheet / Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 560px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 86vh;
+      background: #fff;
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
+    }
+    @media (min-width: 560px) {
+      .modal-sheet { border-radius: 16px; }
+    }
+    .modal-hdr {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title { font-size: 16px; font-weight: 800; }
+    .modal-close {
+      border: none;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 14px 16px 18px;
+      overflow-y: auto;
+    }
+    .detail-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      font-size: 13px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-k { color: var(--muted); font-weight: 600; }
+    .detail-v { font-weight: 800; color: var(--text); }
+    .detail-v.blue { color: var(--primary); font-size: 15px; }
+    .detail-v.teal { color: var(--teal); }
+    .items-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      margin: 0 0 8px;
+    }
+    .item-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .item-table th {
+      text-align: left;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 6px 6px;
+      border-bottom: 1px solid #cbd5e1;
+      background: #f8fafc;
+    }
+    .item-table th.num, .item-table td.num { text-align: right; }
+    .item-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .empty-msg {
+      text-align: center;
+      padding: 28px 10px;
+      color: var(--muted);
+      font-size: 13px;
+      background: #f8fafc;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 로그인 화면 -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-badge">거</div>
+        <h1>거기어때 모바일</h1>
+      </div>
+      <p class="login-sub">PC 기록기에서 생성한 계정 ID와 비밀번호로 로그인하면 월별 전투기록 캘린더를 실시간으로 확인할 수 있습니다.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="accountIdInput">계정 ID</label>
+          <input id="accountIdInput" type="text" placeholder="예: gongdyu_pc1" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="passwordInput">비밀번호</label>
+          <input id="passwordInput" type="password" placeholder="기록기에서 설정한 비밀번호" autocomplete="current-password" required />
+        </div>
+        <label class="remember-row">
+          <input id="rememberCheck" type="checkbox" checked />
+          <span>이 기기에 로그인 정보 저장</span>
+        </label>
+        <button id="loginBtn" type="submit" class="btn-primary">로그인</button>
+        <div id="loginErr" class="login-err hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 대시보드 / 캘린더 화면 -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title">거기어때 전투기록</div>
+        <div id="acctBadge" class="topbar-acct"></div>
+      </div>
+      <div class="topbar-actions">
+        <button id="refreshBtn" class="top-btn" type="button">새로고침</button>
+        <button id="logoutBtn" class="top-btn" type="button">로그아웃</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 실시간 사냥 현황 -->
+      <section class="card">
+        <div class="live-head">
+          <span id="liveStatusPill" class="status-pill"><span class="dot"></span><span id="liveStatusText">대기중</span></span>
+          <span id="liveUpdatedAt" class="updated-at"></span>
+        </div>
+        <div class="live-grid">
+          <div class="stat-box">
+            <div class="stat-k">오늘 수익</div>
+            <div id="liveTodayAmt" class="stat-v blue">0원</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-k">시간당 수익</div>
+            <div id="liveHourlyAmt" class="stat-v teal">-</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-k">전투 횟수</div>
+            <div id="liveBattleCnt" class="stat-v">0회</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-k">전투 / 비전투 시간</div>
+            <div id="liveBattleTime" class="stat-v">00:00:00</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 월별 전투기록 캘린더 -->
+      <section class="card">
+        <div class="cal-nav">
+          <div class="cal-nav-left">
+            <button id="prevMonthBtn" class="nav-btn" type="button">◀</button>
+            <div id="monthTitle" class="month-title">2026년 12월</div>
+            <button id="nextMonthBtn" class="nav-btn" type="button">▶</button>
+          </div>
+          <button id="todayBtn" class="nav-btn" type="button">오늘</button>
+        </div>
+        <div id="monthSummary" class="month-summary">월 총 수익: 0원 | 총 전투: 0회 | 총 전투시간: 0.0시간</div>
+        <div id="calGrid" class="cal-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 날짜 상세 팝업 -->
+  <div id="dayModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-hdr">
+        <div id="modalTitle" class="modal-title">전투 기록 상세</div>
+        <button id="modalCloseBtn" class="modal-close" type="button">닫기</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "geogieottae_mobile_auth_v1";
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+
+    let currentAuth = null;
+    let currentData = null;
+    let viewYear = new Date().getFullYear();
+    let viewMonth = new Date().getMonth() + 1;
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function bytesToHex(bytes) {
+      return Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function deriveAccountKey(accountId) {
+      const raw = enc.encode("geogieottae:v1:" + accountId.trim().toLowerCase());
+      const hashBuf = await crypto.subtle.digest("SHA-256", raw);
+      return bytesToHex(new Uint8Array(hashBuf)).slice(0, 24);
+    }
+
+    async function decryptCloudPayload(envelope, password) {
+      if (!envelope || envelope.v !== 1 || !envelope.salt || !envelope.nonce || !envelope.tag || !envelope.ct) {
+        return null;
+      }
+      const salt = b64ToBytes(envelope.salt);
+      const nonce = b64ToBytes(envelope.nonce);
+      const tag = b64ToBytes(envelope.tag);
+      const ct = b64ToBytes(envelope.ct);
+      const iterations = Number(envelope.iter || 100000);
+
+      const baseKey = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(password),
+        { name: "PBKDF2" },
+        false,
+        ["deriveBits"]
+      );
+      const masterBits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+        baseKey,
+        512
+      );
+      const master = new Uint8Array(masterBits);
+      const encKeyBytes = master.slice(0, 32);
+      const macKeyBytes = master.slice(32, 64);
+
+      // 1. Verify HMAC-SHA256(mac_key, salt || nonce || ct)
+      const macKey = await crypto.subtle.importKey(
+        "raw",
+        macKeyBytes,
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign"]
+      );
+      const macInput = new Uint8Array(salt.length + nonce.length + ct.length);
+      macInput.set(salt, 0);
+      macInput.set(nonce, salt.length);
+      macInput.set(ct, salt.length + nonce.length);
+      const expectedTag = new Uint8Array(await crypto.subtle.sign("HMAC", macKey, macInput));
+      if (expectedTag.length !== tag.length) return null;
+      let diff = 0;
+      for (let i = 0; i < tag.length; i++) diff |= (expectedTag[i] ^ tag[i]);
+      if (diff !== 0) return null;
+
+      // 2. Decrypt CTR-HMAC-SHA256 keystream
+      const encKey = await crypto.subtle.importKey(
+        "raw",
+        encKeyBytes,
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign"]
+      );
+      const pt = new Uint8Array(ct.length);
+      const blocks = Math.ceil(ct.length / 32);
+      const blockIn = new Uint8Array(nonce.length + 4);
+      blockIn.set(nonce, 0);
+      const dv = new DataView(blockIn.buffer);
+      for (let i = 0; i < blocks; i++) {
+        dv.setUint32(nonce.length, i, false);
+        const ks = new Uint8Array(await crypto.subtle.sign("HMAC", encKey, blockIn));
+        const off = i * 32;
+        const end = Math.min(32, ct.length - off);
+        for (let j = 0; j < end; j++) {
+          pt[off + j] = ct[off + j] ^ ks[j];
+        }
+      }
+      return JSON.parse(dec.decode(pt));
+    }
+
+    function getDataUrls(accountKey) {
+      const ts = Date.now();
+      const urls = [];
+      const host = window.location.hostname || "";
+      const pathParts = (window.location.pathname || "/").split("/").filter(Boolean);
+      if (host.endsWith(".github.io") && pathParts.length >= 1) {
+        const owner = host.replace(".github.io", "");
+        const repo = pathParts[0];
+        urls.push(`https://raw.githubusercontent.com/${owner}/${repo}/main/data/${accountKey}.json?t=${ts}`);
+      }
+      urls.push(`./data/${accountKey}.json?t=${ts}`);
+      return urls;
+    }
+
+    async function fetchAccountEnvelope(accountKey) {
+      const urls = getDataUrls(accountKey);
+      let lastStatus = 0;
+      for (const url of urls) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          lastStatus = res.status;
+          if (res.ok) {
+            return await res.json();
+          }
+        } catch (_e) {}
+      }
+      if (lastStatus === 404) {
+        throw new Error("NOT_FOUND");
+      }
+      throw new Error("FETCH_FAIL");
+    }
+
+    function fmtWon(n) {
+      return Number(n || 0).toLocaleString("ko-KR") + "원";
+    }
+
+    function fmtCompactWon(n) {
+      const v = Number(n || 0);
+      if (v >= 100000000) return (v / 100000000).toFixed(1).replace(/\.0$/, "") + "억";
+      if (v >= 10000) return Math.round(v / 10000).toLocaleString("ko-KR") + "만";
+      return v.toLocaleString("ko-KR");
+    }
+
+    function fmtHms(sec) {
+      const s = Math.max(0, Math.floor(Number(sec || 0)));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function fmtDecHours(sec) {
+      return (Math.max(0, Number(sec || 0)) / 3600).toFixed(1) + "시간";
+    }
+
+    function renderLive(data) {
+      const live = data.live || {};
+      const active = live.status === "측정중";
+      const pill = document.getElementById("liveStatusPill");
+      pill.className = "status-pill" + (active ? " active" : "");
+      const subState = live.battle_state ? ` (${live.battle_state})` : "";
+      document.getElementById("liveStatusText").textContent = (live.status || "대기중") + (active ? subState : "");
+      document.getElementById("liveUpdatedAt").textContent = data.updated_at ? `갱신: ${data.updated_at}` : "";
+      document.getElementById("liveTodayAmt").textContent = fmtWon(live.today_amount || 0);
+      document.getElementById("liveHourlyAmt").textContent = live.hourly_amount > 0 ? fmtWon(live.hourly_amount) : "-";
+      document.getElementById("liveBattleCnt").textContent = `${Number(live.battle_count || 0).toLocaleString("ko-KR")}회`;
+      document.getElementById("liveBattleTime").textContent = `${fmtHms(live.battle_sec || 0)} / ${fmtHms(live.non_battle_sec || 0)}`;
+    }
+
+    function renderCalendar() {
+      if (!currentData) return;
+      const ymKey = `${viewYear}-${String(viewMonth).padStart(2, "0")}`;
+      document.getElementById("monthTitle").textContent = `${viewYear}년 ${String(viewMonth).padStart(2, "0")}월`;
+
+      const monthsMap = currentData.months || {};
+      const monthData = monthsMap[ymKey] || {};
+
+      let mAmt = 0, mCnt = 0, mSec = 0;
+      Object.values(monthData).forEach(d => {
+        mAmt += Number(d.total_amount || 0);
+        mCnt += Number(d.battle_count || 0);
+        mSec += Number(d.battle_sec || 0);
+      });
+      document.getElementById("monthSummary").textContent =
+        `월 총 수익: ${fmtWon(mAmt)}  |  총 전투: ${mCnt.toLocaleString("ko-KR")}회  |  총 전투시간: ${fmtDecHours(mSec)}`;
+
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = "";
+      const dows = ["일", "월", "화", "수", "목", "금", "토"];
+      dows.forEach((name, idx) => {
+        const el = document.createElement("div");
+        el.className = "cal-dow" + (idx === 0 ? " sun" : idx === 6 ? " sat" : "");
+        el.textContent = name;
+        grid.appendChild(el);
+      });
+
+      const firstDow = new Date(viewYear, viewMonth - 1, 1).getDay();
+      const lastDay = new Date(viewYear, viewMonth, 0).getDate();
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+      for (let i = 0; i < firstDow; i++) {
+        const empty = document.createElement("div");
+        empty.className = "cal-cell empty";
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= lastDay; day++) {
+        const dStr = `${ymKey}-${String(day).padStart(2, "0")}`;
+        const dow = (firstDow + day - 1) % 7;
+        const info = monthData[dStr];
+        const hasData = info && (info.total_amount > 0 || info.battle_count > 0 || info.battle_sec > 0);
+
+        const cell = document.createElement("div");
+        cell.className = "cal-cell" + (dStr === todayStr ? " today" : "") + (hasData ? " has-data" : "");
+
+        const dayEl = document.createElement("div");
+        dayEl.className = "cell-day" + (dow === 0 ? " sun" : dow === 6 ? " sat" : "");
+        dayEl.textContent = String(day);
+        cell.appendChild(dayEl);
+
+        if (hasData) {
+          const amtEl = document.createElement("div");
+          amtEl.className = "cell-amt";
+          amtEl.textContent = fmtCompactWon(info.total_amount);
+          cell.appendChild(amtEl);
+
+          const cntEl = document.createElement("div");
+          cntEl.className = "cell-meta";
+          cntEl.textContent = `${Number(info.battle_count || 0)}회`;
+          cell.appendChild(cntEl);
+
+          const secEl = document.createElement("div");
+          secEl.className = "cell-meta";
+          secEl.textContent = fmtDecHours(info.battle_sec || 0);
+          cell.appendChild(secEl);
+        }
+
+        cell.addEventListener("click", () => openDayModal(dStr, info));
+        grid.appendChild(cell);
+      }
+    }
+
+    function openDayModal(dateStr, info) {
+      const d = info || { total_amount: 0, battle_count: 0, battle_sec: 0, items: [] };
+      const amt = Number(d.total_amount || 0);
+      const cnt = Number(d.battle_count || 0);
+      const sec = Number(d.battle_sec || 0);
+      const hourly = sec > 0 ? Math.round(amt / (sec / 3600)) : 0;
+      const perBattle = cnt > 0 ? Math.round(amt / cnt) : 0;
+
+      const [yy, mm, dd] = dateStr.split("-").map(Number);
+      const dowNames = ["일", "월", "화", "수", "목", "금", "토"];
+      const dow = dowNames[new Date(yy, mm - 1, dd).getDay()];
+      document.getElementById("modalTitle").textContent = `${yy}년 ${String(mm).padStart(2,"0")}월 ${String(dd).padStart(2,"0")}일 (${dow})`;
+
+      const items = Array.isArray(d.items) ? d.items : [];
+      const totalQty = items.reduce((acc, it) => acc + Number(it[1] || 0), 0);
+
+      let itemsHtml = "";
+      if (items.length > 0) {
+        const rowsHtml = items.map(([name, qty, est]) => `
+          <tr>
+            <td>${escapeHtml(name)}</td>
+            <td class="num">${Number(qty || 0).toLocaleString("ko-KR")}개</td>
+            <td class="num">${est > 0 ? fmtWon(est) : "-"}</td>
+          </tr>
+        `).join("");
+        itemsHtml = `
+          <div class="items-title">획득 아이템 내역 (총 ${items.length}종 / ${totalQty.toLocaleString("ko-KR")}개)</div>
+          <table class="item-table">
+            <thead><tr><th>아이템명</th><th class="num">수량</th><th class="num">예상 수익</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+      } else {
+        itemsHtml = `<div class="empty-msg">해당 날짜의 획득 아이템 기록이 없습니다.</div>`;
+      }
+
+      document.getElementById("modalBody").innerHTML = `
+        <div class="detail-card">
+          <div class="detail-row"><span class="detail-k">총 수익</span><span class="detail-v blue">${fmtWon(amt)}</span></div>
+          <div class="detail-row"><span class="detail-k">전투 횟수</span><span class="detail-v">${cnt.toLocaleString("ko-KR")}회</span></div>
+          <div class="detail-row"><span class="detail-k">전투 시간</span><span class="detail-v">${fmtHms(sec)} (${fmtDecHours(sec)})</span></div>
+          <div class="detail-row"><span class="detail-k">시간당 수익</span><span class="detail-v teal">${sec > 0 ? fmtWon(hourly) + "/시간" : "-"}</span></div>
+          <div class="detail-row"><span class="detail-k">회당 평균 수익</span><span class="detail-v">${cnt > 0 ? fmtWon(perBattle) + "/회" : "-"}</span></div>
+        </div>
+        ${itemsHtml}
+      `;
+      document.getElementById("dayModal").classList.remove("hidden");
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    }
+
+    async function performLogin(accountId, password, saveAuth) {
+      const errBox = document.getElementById("loginErr");
+      const btn = document.getElementById("loginBtn");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "확인 중...";
+      try {
+        const key = await deriveAccountKey(accountId);
+        const envelope = await fetchAccountEnvelope(key);
+        const payload = await decryptCloudPayload(envelope, password);
+        if (!payload) {
+          throw new Error("WRONG_PW");
+        }
+        currentAuth = { accountId: accountId.trim(), password, key };
+        currentData = payload;
+        if (saveAuth) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ accountId: currentAuth.accountId, password }));
+        } else {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+        document.getElementById("acctBadge").textContent = `계정: ${currentAuth.accountId}`;
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("appView").classList.remove("hidden");
+        renderLive(currentData);
+        renderCalendar();
+      } catch (err) {
+        let msg = "데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+        if (err.message === "NOT_FOUND") msg = "존재하지 않는 계정 ID입니다. PC 기록기에서 먼저 계정을 생성해 주세요.";
+        else if (err.message === "WRONG_PW") msg = "비밀번호가 일치하지 않습니다.";
+        errBox.textContent = msg;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "로그인";
+      }
+    }
+
+    async function refreshData() {
+      if (!currentAuth) return;
+      const btn = document.getElementById("refreshBtn");
+      btn.textContent = "갱신중...";
+      btn.disabled = true;
+      try {
+        const envelope = await fetchAccountEnvelope(currentAuth.key);
+        const payload = await decryptCloudPayload(envelope, currentAuth.password);
+        if (payload) {
+          currentData = payload;
+          renderLive(currentData);
+          renderCalendar();
+        }
+      } catch (_e) {
+      } finally {
+        btn.textContent = "새로고침";
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("accountIdInput").value;
+      const pw = document.getElementById("passwordInput").value;
+      const rem = document.getElementById("rememberCheck").checked;
+      performLogin(id, pw, rem);
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", refreshData);
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      currentAuth = null;
+      currentData = null;
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("passwordInput").value = "";
+    });
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      viewMonth--;
+      if (viewMonth < 1) { viewMonth = 12; viewYear--; }
+      renderCalendar();
+    });
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      viewMonth++;
+      if (viewMonth > 12) { viewMonth = 1; viewYear++; }
+      renderCalendar();
+    });
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      const now = new Date();
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth() + 1;
+      renderCalendar();
+    });
+
+    document.getElementById("modalCloseBtn").addEventListener("click", () => {
+      document.getElementById("dayModal").classList.add("hidden");
+    });
+    document.getElementById("dayModal").addEventListener("click", (e) => {
+      if (e.target.id === "dayModal") document.getElementById("dayModal").classList.add("hidden");
+    });
+
+    // 저장된 로그인 정보 자동 복원
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && saved.accountId && saved.password) {
+        document.getElementById("accountIdInput").value = saved.accountId;
+        document.getElementById("passwordInput").value = saved.password;
+        performLogin(saved.accountId, saved.password, true);
+      }
+    } catch (_e) {}
+  </script>
+</body>
+</html>
